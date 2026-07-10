@@ -1,16 +1,29 @@
-# SNIPER v4.0 — Tactical Fake Job Detection System
+<p align="center">
+  <img src="assets/banner.png" width="100%">
+</p>
+
+<h1 align="center">SNIPER v4.0 — Tactical Fake Job Detection System</h1>
+
+<p align="center"><b>AI-Powered Fake Internship & Job Detection using PySpark, Machine Learning, NLP and Flask</b></p>
 
 ![Python](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-2.0%2B-black?logo=flask&logoColor=white)
-![PySpark](https://img.shields.io/badge/PySpark-3.0%2B-orange?logo=apache-spark&logoColor=white)
-![Machine Learning](https://img.shields.io/badge/ML-RandomForest-brightgreen)
+![Flask](https://img.shields.io/badge/Flask-2.0+-black?logo=flask)
+![PySpark](https://img.shields.io/badge/PySpark-3.0+-orange?logo=apache-spark)
+![Machine Learning](https://img.shields.io/badge/Machine-Learning-brightgreen)
 ![NLP](https://img.shields.io/badge/NLP-TF--IDF-blue)
 
-**Detect fraudulent job postings and scam internships using hybrid machine learning and heuristic analysis.**
-
-SNIPER is a production-ready detection system combining PySpark-based machine learning with tactical heuristic rules to identify fake job postings in real-time. The system processes large-scale job datasets, trains robust RandomForest classifiers, and provides both batch analysis and instant single-text prediction through a modern web interface.
-
----
+## 📑 Table of Contents
+- Project Overview
+- Problem Statement
+- Key Features
+- Technology Stack
+- 🖥️ User Interface
+- System Architecture
+- Installation
+- Usage
+- ML Pipeline
+- API
+- Future Improvements
 
 ## 🎯 Problem Statement
 
@@ -70,6 +83,35 @@ SNIPER solves this through:
 - Broadcast joins eliminate expensive network shuffles
 
 ---
+
+
+
+## 🖥️ User Interface
+
+### 📊 Tactical Dashboard
+
+<p align="center">
+<img src="assets/dashboard.png" width="95%">
+</p>
+
+The dashboard provides a centralized command center for launching the detection engine, monitoring model metrics, and viewing threat intelligence in real time.
+
+### ✅ Authentic Job Detection
+
+<p align="center">
+<img src="assets/authentic-job.png" width="90%">
+</p>
+
+Legitimate job postings are classified as **Authentic Target** with confidence scores generated from the hybrid ML and heuristic engine.
+
+### 🚨 Fraud Detection
+
+<p align="center">
+<img src="assets/scam-job.png" width="90%">
+</p>
+
+Fraudulent postings are flagged with a high-confidence threat score and highlighted risk indicators to help users avoid recruitment scams.
+
 
 ## 🏗️ System Architecture
 
@@ -476,42 +518,23 @@ RED_FLAGS = [
 
 ---
 
-<p align="center">
-  <img src="assets/banner.png" width="100%">
-</p>
+## 📊 Screenshots & UI Elements
 
-## 🖥️ User Interface
+### Dashboard Overview
+**[Interactive radar with metrics HUD showing confidence accuracy (78.1%), F1 score (0.8363), threat matrix]**
 
-### 📊 Tactical Dashboard
+### Job Analysis Workflow
+**[Text input dialog with "Paste job description here..." placeholder]**
+↓
+**[Scan for Scam Patterns button triggers analysis]**
+↓
+**["AUTHENTIC TARGET" or "SPAM ALERT THREAT DETECTED" output with confidence score]**
 
-<p align="center">
-  <img src="assets/dashboard.png" width="95%">
-</p>
-
-The Tactical Dashboard provides a centralized interface for monitoring model performance, confidence score, F1-score, and the threat matrix. It also allows users to launch the analysis pipeline and inspect predictions in a clean, cyber-inspired interface.
-
----
-
-### ✅ Authentic Job Detection
-
-<p align="center">
-  <img src="assets/authentic-job.png" width="90%">
-</p>
-
-When a legitimate job description is analyzed, the hybrid ML + heuristic engine classifies it as **Authentic Target** and displays the confidence score, helping users verify trustworthy opportunities.
+### Real-Time Threat Display
+**[Animated radar sweep, color transitions: green → yellow → red based on threat level]**
+**[Status indicator: "SYSTEM: MISSION READY"]**
 
 ---
-
-### 🚨 Fraudulent Job Detection
-
-<p align="center">
-  <img src="assets/scam-job.png" width="90%">
-</p>
-
-Fraudulent postings containing suspicious payment requests, unofficial communication channels, or scam indicators are flagged as **Threat Detected** with a high-confidence prediction to help protect job seekers.
-
----
-
 
 ## 🔍 Detection Pipeline Workflow
 
@@ -691,8 +714,9 @@ B.Tech – Artificial Intelligence & Data Science
 Indian Institute of Information Technology Dharwad  
 
 - 🔗 **GitHub:** [@Rakhal06](https://github.com/Rakhal06)
-- 💼 **LinkedIn:** https://www.linkedin.com/in/your-linkedin
+- 💼 **LinkedIn:** [your-linkedin-profile](https://www.linkedin.com/in/your-linkedin)
 - 📧 **Email:** b.rakhalkrishna06@gmail.com
+- 🌐 **Portfolio:** [yourportfolio.com](https://yourportfolio.com)
 
 ---
 

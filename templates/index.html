@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNIPER v4.0 | Tactical Data Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&display=swap');
+        
+        body { 
+            font-family: 'JetBrains+Mono', monospace; 
+            background: #020408; 
+            color: #94a3b8; 
+            overflow: hidden; 
+            margin: 0;
+        }
+
+        .glass { 
+            background: #0f172a; 
+            border: 1px solid #1e293b; 
+            border-radius: 2rem; 
+            position: relative; 
+            overflow: hidden; 
+        }
+
+        /* --- THE LASER WIPE --- */
+        #scan-line {
+            position: fixed;
+            top: -10%; left: 0; width: 100%; height: 8px;
+            background: #10b981;
+            box-shadow: 0 0 40px #10b981, 0 0 80px #10b981;
+            z-index: 1000;
+            display: none;
+        }
+        @keyframes sweep { 0% { top: -10%; opacity: 1;} 100% { top: 110%; opacity: 0;} }
+
+        /* --- THE ADVANCED CYBER-EYE RADAR --- */
+        .radar-container {
+            width: 260px; 
+            height: 260px; 
+            border: 2px solid rgba(16, 185, 129, 0.5);
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto;
+            overflow: hidden;
+            box-shadow: inset 0 0 30px rgba(16, 185, 129, 0.2);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .radar-sweep {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: conic-gradient(from 0deg, transparent 60%, rgba(16, 185, 129, 0.9) 100%);
+            animation: spin-forward 2s linear infinite;
+        }
+
+        .radar-crosshairs { position: absolute; inset: 0; }
+        .radar-crosshairs::before { content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 1px; background: rgba(16, 185, 129, 0.3); }
+        .radar-crosshairs::after { content: ''; position: absolute; top: 0; left: 50%; width: 1px; height: 100%; background: rgba(16, 185, 129, 0.3); }
+
+        .radar-inner-ring {
+            position: absolute; inset: 40px; 
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 50%;
+        }
+
+        .radar-center {
+            position: absolute; top: 50%; left: 50%;
+            width: 8px; height: 8px; background: #ef4444; border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 15px #ef4444; animation: blink 1s infinite;
+        }
+
+        .blip {
+            position: absolute; width: 5px; height: 5px; 
+            background: #10b981; border-radius: 50%; 
+            box-shadow: 0 0 8px #10b981; opacity: 0;
+            animation: blip-fade 3s infinite;
+        }
+
+        /* --- HYPER MODE (Launch Sequence) --- */
+        .hyper-mode.radar-container {
+            border-color: rgba(239, 68, 68, 0.8);
+            box-shadow: 0 0 40px rgba(239, 68, 68, 0.5), inset 0 0 40px rgba(239, 68, 68, 0.5);
+        }
+        .hyper-mode .radar-sweep { 
+            background: conic-gradient(from 0deg, transparent 50%, rgba(239, 68, 68, 1) 100%); 
+            animation: spin-forward 0.3s linear infinite; 
+        }
+        .hyper-mode .radar-crosshairs::before, .hyper-mode .radar-crosshairs::after { background: rgba(239, 68, 68, 0.5); }
+        .hyper-mode .radar-inner-ring { border-color: rgba(239, 68, 68, 0.3); }
+        .hyper-mode .radar-center { box-shadow: 0 0 40px #ef4444; animation: blink 0.1s infinite; width: 14px; height: 14px; }
+        .hyper-mode .blip { background: #ef4444; box-shadow: 0 0 10px #ef4444; animation-duration: 0.5s; }
+
+        /* Animations */
+        @keyframes spin-forward { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+        @keyframes blip-fade { 0%, 100% { opacity: 0; transform: scale(0.5); } 50% { opacity: 1; transform: scale(1.5); } }
+
+        /* --- SCREEN VISIBILITY --- */
+        .hidden-screen { display: none !important; opacity: 0; }
+        .fade-in { animation: fadeIn 0.5s forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        
+        .neon-text-red { text-shadow: 0 0 15px rgba(239,68,68,0.9); color: #ef4444; }
+
+        /* --- SPAM ALERT SPECIFIC UI --- */
+        @keyframes fast-pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 20px rgba(220, 38, 38, 0.8); }
+            50% { opacity: 0.7; box-shadow: 0 0 5px rgba(220, 38, 38, 0.4); }
+        }
+        .spam-alert-badge {
+            animation: fast-pulse 0.8s infinite;
+        }
+        
+        @keyframes bg-warning-flash {
+            0%, 100% { background-color: rgba(220, 38, 38, 0.1); }
+            50% { background-color: rgba(220, 38, 38, 0.02); }
+        }
+        .spam-bg-flash {
+            animation: bg-warning-flash 1s infinite;
+        }
+    </style>
+</head>
+<body class="p-6 md:p-10">
+
+    <div id="scan-line"></div>
+
+    <div class="max-w-6xl mx-auto">
+        <header class="flex justify-between items-center mb-16 border-b border-slate-800 pb-8">
+            <div>
+                <h1 class="text-4xl font-black text-white italic tracking-tighter">SNIPER <span class="text-emerald-500 font-normal">v4.0</span></h1>
+                <p class="text-[10px] text-slate-500 mt-2 uppercase tracking-[0.4em]">IIIT Dharwad | Tactical Data Intelligence</p>
+            </div>
+            <div id="statusIndicator" class="bg-slate-900 border border-slate-800 px-5 py-2 rounded-full text-[10px] font-bold flex items-center gap-3">
+                <span id="nodeDot" class="w-2 h-2 bg-slate-600 rounded-full"></span>
+                <span id="statusTxt" class="text-slate-500 uppercase">System: Standby</span>
+            </div>
+        </header>
+
+        <div id="screen-init" class="flex flex-col items-center justify-center min-h-[50vh]">
+            <div class="glass p-16 text-center w-full max-w-2xl border-t-4 border-emerald-500 shadow-2xl">
+                <h2 class="text-white text-3xl font-black mb-4 uppercase italic">Phase 01: Engine Breach</h2>
+                <p class="text-slate-500 text-sm mb-12">Targeting HDFS Cluster Nodes. Preparing to ingest 5.1GB of LinkedIn metadata via PySpark.</p>
+                
+                <button onclick="startTraining()" class="bg-emerald-600 hover:bg-emerald-500 text-black font-black py-5 px-20 rounded-2xl transition-all shadow-lg uppercase tracking-widest text-lg active:scale-95">
+                    Launch Sniper
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-training" class="hidden-screen flex flex-col items-center justify-center min-h-[50vh]">
+            <div class="glass p-12 w-full max-w-2xl border-t-4 border-emerald-500 shadow-2xl flex flex-col items-center transition-all" id="training-card">
+                
+                <div id="radar-ui" class="radar-container mb-8">
+                    <div class="radar-sweep"></div>
+                    <div class="radar-crosshairs"></div>
+                    <div class="radar-inner-ring"></div>
+                    
+                    <div class="blip" style="top: 25%; left: 65%; animation-delay: 0.2s;"></div>
+                    <div class="blip" style="top: 75%; left: 35%; animation-delay: 1.5s;"></div>
+                    <div class="blip" style="top: 45%; left: 80%; animation-delay: 0.8s;"></div>
+                    <div class="blip" style="top: 65%; left: 70%; animation-delay: 2.1s;"></div>
+                    
+                    <div class="radar-center"></div>
+                </div>
+
+                <h3 id="radar-title" class="text-emerald-500 font-black text-xl tracking-[0.3em] uppercase animate-pulse mb-6">
+                    Infiltrating HDFS Nodes
+                </h3>
+
+                <div class="w-full bg-black/60 border border-slate-800 rounded-xl p-4 h-32 relative overflow-hidden font-mono text-xs text-emerald-600/70 text-left flex flex-col justify-end shadow-inner">
+                    <div id="log-box" class="flex flex-col gap-2 transition-all"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-dashboard" class="hidden-screen space-y-8 fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass p-8 border-l-4 border-emerald-500">
+                    <span class="text-[10px] text-slate-500 font-bold uppercase mb-4 block">Confidence Accuracy</span>
+                    <h3 id="acc" class="text-6xl font-black text-white italic" style="text-shadow: 0 0 15px rgba(16,185,129,0.5);">--%</h3>
+                </div>
+                <div class="glass p-8 border-l-4 border-blue-600">
+                    <span class="text-[10px] text-slate-500 font-bold uppercase mb-4 block">F1 Macro Analysis</span>
+                    <h3 id="f1" class="text-6xl font-black text-white italic" style="text-shadow: 0 0 15px rgba(37,99,235,0.5);">--</h3>
+                </div>
+                <div class="glass p-6 bg-black/40">
+                    <span class="text-[10px] text-slate-500 font-bold uppercase mb-4 block text-center tracking-widest">Threat Matrix</span>
+                    <div class="grid grid-cols-2 gap-2 text-center text-[10px] font-bold">
+                        <div class="bg-slate-900 p-3 border border-slate-800 rounded">REAL<br><span id="tn" class="text-white text-base">0</span></div>
+                        <div class="bg-slate-900 p-3 border border-slate-800 rounded">FP<br><span id="fp" class="text-red-500 text-base">0</span></div>
+                        <div class="bg-slate-900 p-3 border border-slate-800 rounded">FN<br><span id="fn" class="text-red-500 text-base">0</span></div>
+                        <div class="bg-slate-900 p-3 border border-slate-800 rounded">SCAM<br><span id="tp" class="text-emerald-500 text-base">0</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass p-10 border-t-8 border-emerald-500 shadow-2xl">
+                <h3 class="text-white font-black uppercase italic text-2xl tracking-tighter mb-6">Target Inspection Dialogue</h3>
+                <textarea id="jobInput" class="w-full h-56 bg-black/40 border border-slate-800 rounded-2xl p-6 text-sm text-emerald-400 outline-none focus:border-emerald-500 transition-all font-mono resize-none" placeholder="Paste job description here..."></textarea>
+                <button onclick="runLiveScan()" class="w-full mt-6 bg-emerald-600 hover:bg-emerald-500 text-black font-black py-5 rounded-2xl transition-all shadow-lg text-lg uppercase tracking-widest active:scale-95">
+                    Scan for Scam Patterns
+                </button>
+
+                <div id="vBoxContainer" class="hidden mt-8 transition-all duration-300">
+                    
+                    <div id="successBox" class="hidden p-8 bg-emerald-950/30 rounded-2xl border border-emerald-500/40 flex flex-col md:flex-row items-center gap-6 justify-center text-center md:text-left">
+                        <div class="text-5xl text-emerald-500 font-black tracking-tighter border-2 border-emerald-500 rounded-full w-16 h-16 flex items-center justify-center">✓</div>
+                        <div>
+                            <h4 class="text-4xl font-black text-emerald-500 uppercase italic tracking-tighter drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]">Authentic Target</h4>
+                            <p id="successDetail" class="text-emerald-400/80 font-bold mt-2 text-sm uppercase tracking-widest">Confidence Score: --</p>
+                        </div>
+                    </div>
+
+                    <div id="scamBox" class="hidden relative p-8 bg-black/80 rounded-2xl border-2 border-red-600 overflow-hidden flex flex-col items-center justify-center text-center gap-4 spam-bg-flash">
+                        <div class="spam-alert-badge bg-red-600 text-white px-8 py-2 rounded-full font-black tracking-[0.3em] uppercase text-xl z-10 border border-red-400">
+                            ⚠ SPAM ALERT ⚠
+                        </div>
+                        <div class="z-10 mt-2">
+                            <h4 class="text-5xl font-black text-red-500 uppercase italic tracking-tighter drop-shadow-[0_0_20px_rgba(239,68,68,0.8)]">THREAT DETECTED</h4>
+                            <p id="scamDetail" class="text-red-300 font-bold text-sm uppercase tracking-widest mt-3">Confidence Score: --</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sparkLogs = [
+            "Initializing PySpark Context...",
+            "Connecting to HDFS NameNode (localhost:9000)...",
+            "Allocating Executors: 4 Cores, 8GB RAM...",
+            "Fetching DataSet.csv (1.2M rows)...",
+            "Fetching job_summary.csv (5.1GB block)...",
+            "Applying NLP Tokenization...",
+            "HashingTF: Mapping 10,000 text features...",
+            "Calculating Inverse Document Frequency (IDF)...",
+            "Training RandomForestClassifier (Tree 10/60)...",
+            "Training RandomForestClassifier (Tree 30/60)...",
+            "Training RandomForestClassifier (Tree 60/60)...",
+            "Calculating Confusion Matrix & Validation Acc...",
+            "Exporting Model Weights..."
+        ];
+
+        async function startTraining() {
+            // Swap to Training Screen
+            document.getElementById('screen-init').classList.add('hidden-screen');
+            document.getElementById('screen-training').classList.remove('hidden-screen');
+            document.getElementById('screen-training').classList.add('fade-in');
+            
+            // Status Update
+            const statTxt = document.getElementById('statusTxt');
+            const statDot = document.getElementById('nodeDot');
+            statTxt.innerText = "SYSTEM: TRAINING ACTIVE";
+            statTxt.style.color = "#10b981";
+            statDot.classList.replace('bg-slate-600', 'bg-emerald-500');
+            statDot.classList.add('animate-pulse');
+
+            // Start Terminal Logs
+            let logIdx = 0;
+            const logBox = document.getElementById('log-box');
+            const logInterval = setInterval(() => {
+                if (logIdx < sparkLogs.length) {
+                    const p = document.createElement('p');
+                    p.innerText = "> " + sparkLogs[logIdx];
+                    logBox.appendChild(p);
+                    if (logBox.children.length > 4) logBox.removeChild(logBox.firstChild);
+                    logIdx++;
+                }
+            }, 800);
+
+            try {
+                // Wait for Engine
+                const response = await fetch('/run-analysis', { method: 'POST' });
+                const data = await response.json();
+                clearInterval(logInterval);
+
+                if(data.status === 'success') {
+                    // Populate Dashboard Data
+                    document.getElementById('acc').innerText = (parseFloat(data.accuracy) * 100).toFixed(1) + "%";
+                    document.getElementById('f1').innerText = data.f1_score;
+                    document.getElementById('tp').innerText = data.tp;
+                    document.getElementById('tn').innerText = data.tn;
+                    document.getElementById('fp').innerText = data.fp;
+                    document.getElementById('fn').innerText = data.fn;
+
+                    // Hype Animation
+                    const radarUI = document.getElementById('radar-ui');
+                    const radarTitle = document.getElementById('radar-title');
+                    const trainingCard = document.getElementById('training-card');
+                    
+                    radarUI.classList.add('hyper-mode'); 
+                    trainingCard.classList.replace('border-emerald-500', 'border-red-500');
+                    
+                    radarTitle.innerText = "SNIPER LAUNCH SEQUENCE INITIATED!";
+                    radarTitle.classList.replace('text-emerald-500', 'neon-text-red');
+
+                    // Laser Sweep
+                    setTimeout(() => {
+                        const scanner = document.getElementById('scan-line');
+                        scanner.style.display = 'block';
+                        scanner.style.animation = 'sweep 1.2s ease-in-out forwards';
+                        
+                        setTimeout(() => {
+                            document.getElementById('screen-training').classList.add('hidden-screen');
+                            document.getElementById('screen-dashboard').classList.remove('hidden-screen');
+                            statTxt.innerText = "SYSTEM: MISSION READY";
+                            statDot.classList.remove('animate-pulse');
+                            document.body.style.overflowY = 'auto';
+                        }, 600); 
+                    }, 2500); 
+                }
+            } catch (e) {
+                alert("Error! Check Flask/Spark connection.");
+                location.reload();
+            }
+        }
+
+        async function runLiveScan() {
+            const text = document.getElementById('jobInput').value;
+            const container = document.getElementById('vBoxContainer');
+            const successBox = document.getElementById('successBox');
+            const scamBox = document.getElementById('scamBox');
+
+            if(!text) return alert("Bro, paste some text first!");
+
+            // Show scanning state (optional visual delay)
+            container.classList.add('hidden');
+
+            const response = await fetch('/predict-single', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ text: text })
+            });
+            const data = await response.json();
+
+            // Reveal Container
+            container.classList.remove('hidden');
+
+            // NEW UI LOGIC: Check verdict from app.py
+            if(data.verdict.includes("SCAM") || data.verdict.includes("SPAM")) {
+                successBox.classList.add('hidden');
+                scamBox.classList.remove('hidden');
+                document.getElementById('scamDetail').innerText = "Confidence Score: " + data.confidence;
+            } else {
+                scamBox.classList.add('hidden');
+                successBox.classList.remove('hidden');
+                document.getElementById('successDetail').innerText = "Confidence Score: " + data.confidence;
+            }
+        }
+    </script>
+</body>
+</html>
